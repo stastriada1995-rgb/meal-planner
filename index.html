@@ -1,0 +1,1826 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f5f5ef"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png"><title>Меню на двоих</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#23372e;font:16px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:20px 16px 100px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:27px;margin:8px 0}h2{font-size:22px}h3{margin:8px 0 12px;font-size:19px}small,.muted{color:#65756b}button,select,input{font:inherit;border:1px solid #d5ded5;border-radius:12px;padding:12px;background:white;color:inherit;max-width:100%}button{cursor:pointer;min-height:44px}button.active,.primary{background:#285b45;color:white;border-color:#285b45}nav,.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}nav button{flex:1}.bar strong{flex:1;text-align:center}.card{background:white;border:1px solid #e1e6dd;border-radius:18px;padding:16px;margin:12px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}.stats div{background:#edf3ec;padding:10px 4px;border-radius:10px;text-align:center}.stats b{display:block;font-size:18px}.stats small{font-size:12px}.neg{color:#a53627}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 3px;border-bottom:1px solid #edf0ea;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#65756b}.daylink{display:block;width:100%;text-align:left;margin:8px 0}.daylink span{display:block;font-size:14px;margin-top:5px}.month{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.month button{text-align:left;font-size:13px;padding:10px;overflow-wrap:anywhere}.month b{display:block;margin-bottom:5px}.month span{display:block;margin:4px 0}details{margin:12px 0}summary{cursor:pointer;padding:8px 0}label{display:block;margin:10px 0}#status{font-size:14px;overflow-wrap:anywhere} .tag{font-size:12px;color:#925b25} @media(min-width:700px){.month{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:370px){main{padding:12px 8px}table{font-size:12px}.stats b{font-size:15px}}@media print{nav,header button,.bar,details, #status,.actions{display:none}}
+
+:root{color-scheme:light;--surface:#fff;--line:#d5ded5;--green:#285b45}
+body{background:#f5f5ef}main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+header small{letter-spacing:.08em;font-size:11px}header h1{letter-spacing:-.04em}
+button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #78ac91;outline-offset:2px}
+#status{padding:8px 0;min-height:24px}#connection{font-size:12px;color:#65756b}
+#settings{background:var(--surface);padding:10px 15px;border:1px solid var(--line);border-radius:16px}
+#settings input[type=file]{font:inherit;max-width:100%;padding:10px}#settings input[type=file]::file-selector-button{border:0;background:#285b45;color:white;padding:10px;border-radius:8px}
+#tabs{position:sticky;top:0;background:#f5f5ef;padding:8px 0;z-index:5}
+#tabs button{font-weight:600}.month button{min-height:110px}.month button.current{border:2px solid #285b45}.daylink.current{border:2px solid #285b45}
+[hidden]{display:none!important}#install{width:100%;margin:8px 0}#update{width:100%;margin:8px 0}
+@media(max-width:600px){#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #00000012;gap:6px}header{padding-top:env(safe-area-inset-top)}.month{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--surface:#202b24;--line:#425449;--green:#a5cbb4}body,#tabs{background:#17221b;color:#e4eee6}.card,button,input,select{background:var(--surface);border-color:var(--line);color:#e4eee6}.stats div{background:#2c3c31}small,.muted,#connection,th{color:#adc0b3}td,th{border-color:#34463a}.neg{color:#ffa79b}.tag{color:#f1c58b}}
+</style></head><body><main><header><div><small>ПЛАН ПИТАНИЯ</small><h1>Меню на двоих</h1></div><button id="today">Сегодня</button></header><div id="connection"></div><button hidden id="install" class="primary">Установить приложение</button><button hidden id="update">Доступно обновление · обновить</button><div id="status" role="status" aria-live="polite"></div><details id="settings"><summary>Меню и настройки</summary><label>Сохранённое меню <select id="menus"></select></label><label>Начало цикла (понедельник) <input id="start" type="date"></label><label>Порция мужчины, множитель <input id="factor" type="number" min="0.5" max="4" step="0.1"></label><label>Завтрак мужчины <select id="breakfast"><option value="0">Не учитывать</option><option value="1">Как у девушки</option><option value="1.5">В 1,5 раза больше</option></select></label><label>Норма девушки (ккал / Б / Ж / У)</label><div class="bar" id="targets"></div><div class="bar"><button id="export">Экспорт меню JSON</button><button id="backup">Резервная копия всех меню</button><button id="remove">Удалить выбранное</button></div><label for="file" style="display:block;margin:12px 0;font-weight:600">Импорт меню или резервной копии: выберите JSON-файл</label><input id="file" type="file" style="display:block;width:100%;font-size:16px;margin-bottom:12px"><small>Выберите файл .json из приложения «Файлы» или загрузок. При импорте копии меню объединяются с существующими.</small><small>Данные хранятся в этом браузере, если он разрешает локальное хранение. Экспортируйте резервную копию.</small></details><nav id="tabs"><button data-view="day">День</button><button data-view="week">Неделя</button><button data-view="month">Месяц</button></nav><div class="bar"><button id="prev" aria-label="Назад">‹</button><strong id="period"></strong><button id="next" aria-label="Вперёд">›</button></div><section id="content"></section><p class="muted">КБЖУ приблизительные, рассчитаны по ингредиентам. Вес сырой, крупы сухие. Вода, соль и специи не входят в список покупок (соль и специи не нормированы). Свободный остаток — не обязательный лимит перекуса.</p></main><script id="seed" type="application/json">{
+  "version": 1,
+  "name": "Основное меню · 28 дней",
+  "start": "2026-12-21",
+  "target": [
+    1800,
+    110,
+    60,
+    205
+  ],
+  "maleFactor": 1.5,
+  "breakfastFactor": 1,
+  "recipes": {
+    "Z1": {
+      "name": "Молочная овсяная каша",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Овсяные хлопья",
+          "amount": 70,
+          "unit": "г",
+          "nutrition": [
+            370.0,
+            13.0,
+            7.0,
+            60.0
+          ]
+        },
+        {
+          "name": "Молоко 1,5%",
+          "amount": 250,
+          "unit": "мл",
+          "nutrition": [
+            46.0,
+            3.4,
+            1.5,
+            4.8
+          ]
+        }
+      ]
+    },
+    "Z2": {
+      "name": "Творожная запеканка",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Творог 5%",
+          "amount": 180,
+          "unit": "г",
+          "nutrition": [
+            121.0,
+            17.0,
+            5.0,
+            3.0
+          ]
+        },
+        {
+          "name": "Яйцо",
+          "amount": 25,
+          "unit": "г",
+          "nutrition": [
+            143.0,
+            13.0,
+            10.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Манка",
+          "amount": 25,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            11.0,
+            1.0,
+            73.0
+          ]
+        },
+        {
+          "name": "Сахар",
+          "amount": 8,
+          "unit": "г",
+          "nutrition": [
+            400.0,
+            0.0,
+            0.0,
+            100.0
+          ]
+        },
+        {
+          "name": "Сметана 10%",
+          "amount": 30,
+          "unit": "г",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    "Z3": {
+      "name": "Молочная рисовая каша",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Рис",
+          "amount": 65,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            7.0,
+            1.0,
+            78.0
+          ]
+        },
+        {
+          "name": "Молоко 1,5%",
+          "amount": 250,
+          "unit": "мл",
+          "nutrition": [
+            46.0,
+            3.4,
+            1.5,
+            4.8
+          ]
+        },
+        {
+          "name": "Масло сливочное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            748.0,
+            0.5,
+            82.0,
+            0.8
+          ]
+        }
+      ]
+    },
+    "Z4": {
+      "name": "Творожные вафли с ягодами",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Творог 5%",
+          "amount": 130,
+          "unit": "г",
+          "nutrition": [
+            121.0,
+            17.0,
+            5.0,
+            3.0
+          ]
+        },
+        {
+          "name": "Яйцо",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            143.0,
+            13.0,
+            10.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Мука",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            10.0,
+            1.0,
+            73.0
+          ]
+        },
+        {
+          "name": "Ягоды",
+          "amount": 60,
+          "unit": "г",
+          "nutrition": [
+            45.0,
+            1.0,
+            0.5,
+            9.0
+          ]
+        },
+        {
+          "name": "Сахар",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            400.0,
+            0.0,
+            0.0,
+            100.0
+          ]
+        }
+      ]
+    },
+    "K1": {
+      "name": "Курица в сметанном соусе с гречкой",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 160,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Гречка",
+          "amount": 75,
+          "unit": "г",
+          "nutrition": [
+            343.0,
+            13.0,
+            3.4,
+            71.0
+          ]
+        },
+        {
+          "name": "Сметана 15%",
+          "amount": 60,
+          "unit": "г",
+          "nutrition": [
+            160.0,
+            3.0,
+            15.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Огурцы",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            15.0,
+            0.7,
+            0.1,
+            3.0
+          ]
+        }
+      ]
+    },
+    "K2": {
+      "name": "Плов с курицей",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 170,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Рис",
+          "amount": 85,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            7.0,
+            1.0,
+            78.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 80,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 12,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "K3": {
+      "name": "Куриные отбивные под сыром с овощами",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 180,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Сыр",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            25.0,
+            27.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Помидоры",
+          "amount": 80,
+          "unit": "г",
+          "nutrition": [
+            18.0,
+            0.9,
+            0.2,
+            4.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 130,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Кабачок",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            17.0,
+            1.2,
+            0.3,
+            3.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "K4": {
+      "name": "Картофельная запеканка с курицей",
+      "hard": true,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 250,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Сыр",
+          "amount": 35,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            25.0,
+            27.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Сметана 15%",
+          "amount": 60,
+          "unit": "г",
+          "nutrition": [
+            160.0,
+            3.0,
+            15.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "K5": {
+      "name": "Курица терияки с рисом и овощами",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 180,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Рис",
+          "amount": 85,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            7.0,
+            1.0,
+            78.0
+          ]
+        },
+        {
+          "name": "Соус терияки",
+          "amount": 30,
+          "unit": "г",
+          "nutrition": [
+            100.0,
+            3.0,
+            0.0,
+            22.0
+          ]
+        },
+        {
+          "name": "Брокколи",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            34.0,
+            3.0,
+            0.4,
+            7.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 7,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "K6": {
+      "name": "Гречка по-купечески с курицей",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 170,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Гречка",
+          "amount": 85,
+          "unit": "г",
+          "nutrition": [
+            343.0,
+            13.0,
+            3.4,
+            71.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 70,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Томатная паста",
+          "amount": 20,
+          "unit": "г",
+          "nutrition": [
+            82.0,
+            4.0,
+            0.5,
+            15.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 10,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "I1": {
+      "name": "Макароны болоньезе с индейкой",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Фарш индейки 7%",
+          "amount": 160,
+          "unit": "г",
+          "nutrition": [
+            147.0,
+            21.0,
+            7.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Макароны",
+          "amount": 85,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            12.0,
+            1.5,
+            72.0
+          ]
+        },
+        {
+          "name": "Протёртые томаты",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            30.0,
+            1.5,
+            0.2,
+            5.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Сыр",
+          "amount": 15,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            25.0,
+            27.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 3,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "I2": {
+      "name": "Тефтели из индейки с рисом",
+      "hard": true,
+      "ingredients": [
+        {
+          "name": "Фарш индейки 7%",
+          "amount": 170,
+          "unit": "г",
+          "nutrition": [
+            147.0,
+            21.0,
+            7.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Рис",
+          "amount": 75,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            7.0,
+            1.0,
+            78.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Протёртые томаты",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            30.0,
+            1.5,
+            0.2,
+            5.0
+          ]
+        },
+        {
+          "name": "Сметана 10%",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 3,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "I3": {
+      "name": "Гуляш из индейки с макаронами",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Филе индейки",
+          "amount": 180,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Макароны",
+          "amount": 85,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            12.0,
+            1.5,
+            72.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Томатная паста",
+          "amount": 25,
+          "unit": "г",
+          "nutrition": [
+            82.0,
+            4.0,
+            0.5,
+            15.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 10,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "I4": {
+      "name": "Рубленые котлеты из индейки с булгуром",
+      "hard": true,
+      "ingredients": [
+        {
+          "name": "Филе индейки",
+          "amount": 170,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Булгур",
+          "amount": 75,
+          "unit": "г",
+          "nutrition": [
+            342.0,
+            12.0,
+            1.3,
+            76.0
+          ]
+        },
+        {
+          "name": "Яйцо",
+          "amount": 25,
+          "unit": "г",
+          "nutrition": [
+            143.0,
+            13.0,
+            10.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Сметана 10%",
+          "amount": 30,
+          "unit": "г",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Мука",
+          "amount": 15,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            10.0,
+            1.0,
+            73.0
+          ]
+        },
+        {
+          "name": "Огурцы",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            15.0,
+            0.7,
+            0.1,
+            3.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "I5": {
+      "name": "Ленивые голубцы из индейки",
+      "hard": true,
+      "ingredients": [
+        {
+          "name": "Фарш индейки 7%",
+          "amount": 180,
+          "unit": "г",
+          "nutrition": [
+            147.0,
+            21.0,
+            7.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Рис",
+          "amount": 65,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            7.0,
+            1.0,
+            78.0
+          ]
+        },
+        {
+          "name": "Капуста",
+          "amount": 180,
+          "unit": "г",
+          "nutrition": [
+            25.0,
+            1.3,
+            0.1,
+            6.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Протёртые томаты",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            30.0,
+            1.5,
+            0.2,
+            5.0
+          ]
+        },
+        {
+          "name": "Сметана 10%",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 3,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "M1": {
+      "name": "Минтай под морковью и луком с пюре",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Минтай без панировки",
+          "amount": 220,
+          "unit": "г",
+          "nutrition": [
+            75.0,
+            16.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 250,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 60,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Молоко 1,5%",
+          "amount": 60,
+          "unit": "мл",
+          "nutrition": [
+            46.0,
+            3.4,
+            1.5,
+            4.8
+          ]
+        },
+        {
+          "name": "Масло сливочное",
+          "amount": 8,
+          "unit": "г",
+          "nutrition": [
+            748.0,
+            0.5,
+            82.0,
+            0.8
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 7,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "M2": {
+      "name": "Запечённый минтай с картофелем и овощами",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Минтай без панировки",
+          "amount": 240,
+          "unit": "г",
+          "nutrition": [
+            75.0,
+            16.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 250,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Кабачок",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            17.0,
+            1.2,
+            0.3,
+            3.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 80,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Сметана 10%",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 10,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "M3": {
+      "name": "Брикеты минтая с картофельным пюре",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Минтай без панировки",
+          "amount": 250,
+          "unit": "г",
+          "nutrition": [
+            75.0,
+            16.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 250,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Молоко 1,5%",
+          "amount": 80,
+          "unit": "мл",
+          "nutrition": [
+            46.0,
+            3.4,
+            1.5,
+            4.8
+          ]
+        },
+        {
+          "name": "Масло сливочное",
+          "amount": 10,
+          "unit": "г",
+          "nutrition": [
+            748.0,
+            0.5,
+            82.0,
+            0.8
+          ]
+        },
+        {
+          "name": "Огурцы",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            15.0,
+            0.7,
+            0.1,
+            3.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "M4": {
+      "name": "Минтай под сыром с картофелем",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Минтай без панировки",
+          "amount": 220,
+          "unit": "г",
+          "nutrition": [
+            75.0,
+            16.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 220,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Сыр",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            25.0,
+            27.0,
+            1.0
+          ]
+        },
+        {
+          "name": "Помидоры",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            18.0,
+            0.9,
+            0.2,
+            4.0
+          ]
+        },
+        {
+          "name": "Сметана 10%",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "S1": {
+      "name": "Суп с фрикадельками из индейки",
+      "hard": true,
+      "ingredients": [
+        {
+          "name": "Фарш индейки 7%",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            147.0,
+            21.0,
+            7.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Вермишель",
+          "amount": 25,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            12.0,
+            1.5,
+            72.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Вода",
+          "amount": 300,
+          "unit": "мл",
+          "nutrition": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "S2": {
+      "name": "Грибной суп-пюре с гренками",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Шампиньоны",
+          "amount": 200,
+          "unit": "г",
+          "nutrition": [
+            22.0,
+            3.1,
+            0.3,
+            3.3
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Сливки 10%",
+          "amount": 100,
+          "unit": "мл",
+          "nutrition": [
+            119.0,
+            3.0,
+            10.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Хлеб",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            250.0,
+            8.0,
+            3.0,
+            48.0
+          ]
+        },
+        {
+          "name": "Масло сливочное",
+          "amount": 8,
+          "unit": "г",
+          "nutrition": [
+            748.0,
+            0.5,
+            82.0,
+            0.8
+          ]
+        },
+        {
+          "name": "Вода",
+          "amount": 200,
+          "unit": "мл",
+          "nutrition": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "S3": {
+      "name": "Борщ на курице со сметаной",
+      "hard": true,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 140,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 130,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Свёкла",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            43.0,
+            1.6,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Капуста",
+          "amount": 100,
+          "unit": "г",
+          "nutrition": [
+            25.0,
+            1.3,
+            0.1,
+            6.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Томатная паста",
+          "amount": 20,
+          "unit": "г",
+          "nutrition": [
+            82.0,
+            4.0,
+            0.5,
+            15.0
+          ]
+        },
+        {
+          "name": "Сметана 15%",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            160.0,
+            3.0,
+            15.0,
+            4.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Вода",
+          "amount": 300,
+          "unit": "мл",
+          "nutrition": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "S4": {
+      "name": "Куриный суп с вермишелью",
+      "hard": false,
+      "ingredients": [
+        {
+          "name": "Куриное филе",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            110.0,
+            23.0,
+            2.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Картофель",
+          "amount": 150,
+          "unit": "г",
+          "nutrition": [
+            77.0,
+            2.0,
+            0.1,
+            17.0
+          ]
+        },
+        {
+          "name": "Вермишель",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            350.0,
+            12.0,
+            1.5,
+            72.0
+          ]
+        },
+        {
+          "name": "Морковь",
+          "amount": 50,
+          "unit": "г",
+          "nutrition": [
+            41.0,
+            0.9,
+            0.2,
+            10.0
+          ]
+        },
+        {
+          "name": "Лук",
+          "amount": 40,
+          "unit": "г",
+          "nutrition": [
+            40.0,
+            1.1,
+            0.1,
+            9.0
+          ]
+        },
+        {
+          "name": "Масло растительное",
+          "amount": 5,
+          "unit": "г",
+          "nutrition": [
+            900.0,
+            0.0,
+            100.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Вода",
+          "amount": 350,
+          "unit": "мл",
+          "nutrition": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "days": [
+    [
+      "I2",
+      "M1"
+    ],
+    [
+      "K2",
+      "K3"
+    ],
+    [
+      "I1",
+      "S1"
+    ],
+    [
+      "I3",
+      "S2"
+    ],
+    [
+      "I4",
+      "M2"
+    ],
+    [
+      "Z1",
+      "K1",
+      "S4"
+    ],
+    [
+      "Z2",
+      "K4",
+      "M3"
+    ],
+    [
+      "K2",
+      "M4"
+    ],
+    [
+      "K6",
+      "S3"
+    ],
+    [
+      "I1",
+      "M1"
+    ],
+    [
+      "I5",
+      "K3"
+    ],
+    [
+      "I3",
+      "S2"
+    ],
+    [
+      "Z3",
+      "K5",
+      "S1"
+    ],
+    [
+      "Z4",
+      "K1",
+      "M2"
+    ],
+    [
+      "I2",
+      "S4"
+    ],
+    [
+      "K2",
+      "M3"
+    ],
+    [
+      "I4",
+      "M4"
+    ],
+    [
+      "I1",
+      "K3"
+    ],
+    [
+      "K6",
+      "S3"
+    ],
+    [
+      "Z1",
+      "I3",
+      "M1"
+    ],
+    [
+      "Z2",
+      "K4",
+      "S2"
+    ],
+    [
+      "K5",
+      "M2"
+    ],
+    [
+      "I5",
+      "S4"
+    ],
+    [
+      "K1",
+      "M3"
+    ],
+    [
+      "I2",
+      "M4"
+    ],
+    [
+      "K2",
+      "K3"
+    ],
+    [
+      "Z3",
+      "I1",
+      "S1"
+    ],
+    [
+      "Z4",
+      "I3",
+      "M1"
+    ]
+  ]
+}</script><script>
+'use strict';const $=id=>document.getElementById(id),seed=JSON.parse($('seed').textContent),clone=x=>JSON.parse(JSON.stringify(x));let library=[seed],selected=0,view='day',day=0;const key='menu-two-v1';try{let s=JSON.parse(localStorage.getItem(key));if(s&&Array.isArray(s.library)&&s.library.length&&s.library.every(valid)){library=s.library;selected=Math.max(0,Math.min(Number(s.selected)||0,library.length-1))}}catch(e){}let m=()=>library[selected];function save(){try{localStorage.setItem(key,JSON.stringify({library,selected}));$('status').textContent='Сохранено на устройстве'}catch(e){$('status').textContent='Браузер не разрешил сохранение. Экспортируйте JSON для резервной копии.'}}const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=x=>Number(x.toFixed(1)).toLocaleString('ru-RU');const sum=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,f)=>a.map(x=>x*f),zero=()=>[0,0,0,0];function nutrition(r){return r.ingredients.reduce((s,i)=>sum(s,mul(i.nutrition,i.amount/100)),zero())}function total(d){return d.reduce((s,k)=>sum(s,nutrition(m().recipes[k])),zero())}function factor(k){return k.startsWith('Z')?m().breakfastFactor:m().maleFactor}function label(d,j){return d.length===3?['Завтрак','Обед','Ужин'][j]:['Обед','Ужин'][j]}function date(i){let a=new Date(m().start+'T12:00:00');let n=new Date();let delta=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);a.setDate(a.getDate()+(m().days.length===28?Math.max(0,Math.floor(delta/28))*28:0)+i);return a}function dateText(i){return date(i).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})}function today(){let n=new Date(),a=new Date(m().start+'T00:00:00');let delta=Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);day=delta<0?0:m().days.length===28?delta%28:Math.min(delta,m().days.length-1);view='day'}function stats(a){return '<div class="stats">'+a.map((v,i)=>`<div><b class="${v<0?'neg':''}">${fmt(v)}</b><small>${['ккал','Белки, г','Жиры, г','Угл., г'][i]}</small></div>`).join('')+'</div>'}function compact(a){return a.map(fmt).join(' / ')}function meal(k,d,j){let r=m().recipes[k],f=factor(k),n=nutrition(r);return `<article class="card"><small>${label(d,j)} ${r.hard?' · <span class="tag">Трудоёмкое</span>':''}</small><h3>${esc(r.name)}</h3><small>Порция девушки</small>${stats(n)}<p><small>Мужчина: ${f?compact(mul(n,f)):'—'}<br>Всё блюдо: ${compact(mul(n,1+f))} (ккал / Б / Ж / У)</small></p><table><thead><tr><th>Продукт</th><th>Дев.</th><th>Муж.</th><th>Всего</th></tr></thead><tbody>${r.ingredients.map(i=>`<tr><td>${esc(i.name)} <small>(${esc(i.unit)})</small></td><td>${fmt(i.amount)}</td><td>${f?fmt(i.amount*f):'—'}</td><td>${fmt(i.amount*(1+f))}</td></tr>`).join('')}</tbody></table></article>`}function weekStart(){return Math.floor(day/7)*7}function shopping(){let map=new Map();for(let d of m().days.slice(weekStart(),weekStart()+7))for(let k of d)for(let i of m().recipes[k].ingredients){if(i.name==='Вода')continue;let key=i.name+'|'+i.unit;map.set(key,(map.get(key)||0)+i.amount*(1+factor(k)))}return [...map].sort((a,b)=>a[0].localeCompare(b[0],'ru')).map(([k,v])=>{let [n,u]=k.split('|');return [n,fmt(v),u]})}function download(name,text,type){let url=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}function render(){let d=m().days[day];document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('period').textContent=view==='day'?dateText(day)+' · День '+(day+1):view==='week'?'Неделя '+(Math.floor(day/7)+1):'Цикл · '+m().days.length+' дней';$('prev').disabled=view==='month'||(view==='day'?day===0:weekStart()===0);$('next').disabled=view==='month'||(view==='day'?day===m().days.length-1:weekStart()+7>=m().days.length);let html='';if(view==='day'){let t=total(d);html=`<div class="card"><small>Итого за день · девушка</small>${stats(t)}<small>Свободный остаток</small>${stats(m().target.map((v,i)=>v-t[i]))}</div>`+d.map((k,j)=>meal(k,d,j)).join('')}else if(view==='week'){html='<div class="actions bar"><button class="primary" id="buy">Список покупок ↓</button><button id="share">Поделиться</button></div>'+m().days.slice(weekStart(),weekStart()+7).map((d,j)=>`<button class="daylink ${weekStart()+j===day?"current":""}" data-day="${weekStart()+j}"><b>${dateText(weekStart()+j)}</b>${d.map((k,i)=>`<span>${label(d,i)}: ${esc(m().recipes[k].name)}</span>`).join('')}<small>${fmt(total(d)[0])} ккал</small></button>`).join('')+`<details class="card"><summary>Список покупок на неделю</summary>${shopping().map(x=>`<label><input type="checkbox"> ${esc(x.join(' '))}</label>`).join('')}</details>`}else{html='<div class="month">'+m().days.map((d,i)=>`<button class="${i===day?"current":""}" data-day="${i}"><b>${dateText(i)}</b>${d.map(k=>`<span>${esc(m().recipes[k].name)}</span>`).join('')}<small>${fmt(total(d)[0])} ккал</small></button>`).join('')+'</div>'}$('content').innerHTML=html;document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;view='day';render();window.scrollTo(0,0)});if($('buy'))$('buy').onclick=()=>download('Покупки-неделя-'+(Math.floor(day/7)+1)+'.txt',shopping().map(x=>x.join(' ')).join('\n'),'text/plain;charset=utf-8');if($('share'))$('share').onclick=async()=>{let text=shopping().map(x=>x.join(' ')).join('\n');try{if(navigator.share)await navigator.share({title:'Покупки на неделю',text});else download('Покупки.txt',text,'text/plain;charset=utf-8')}catch(e){if(e.name!=='AbortError')download('Покупки.txt',text,'text/plain;charset=utf-8')}}}
+function settings(){ $('menus').innerHTML=library.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');$('menus').value=selected;$('start').value=m().start;$('factor').value=m().maleFactor;$('breakfast').value=m().breakfastFactor;$('targets').innerHTML=m().target.map((v,i)=>`<input aria-label="${['Калории','Белки','Жиры','Углеводы'][i]}" type="number" min="0" value="${v}" style="width:22%" data-target="${i}">`).join('');document.querySelectorAll('[data-target]').forEach(el=>el.onchange=()=>{if(el.value!==''&&+el.value>=0){m().target[+el.dataset.target]=+el.value;save();render()}})}function refresh(){settings();render()}$('menus').onchange=()=>{selected=+$('menus').value;today();save();refresh()};$('start').onchange=()=>{if(!$('start').value)return;let a=new Date($('start').value+'T12:00:00');if(a.getDay()!==1){$('status').textContent='Выберите понедельник';$('start').value=m().start;return}m().start=$('start').value;today();save();render()};$('factor').onchange=()=>{let f=+$('factor').value;if(f>=.5&&f<=4){m().maleFactor=f;save();render()}else $('factor').value=m().maleFactor};$('breakfast').onchange=()=>{m().breakfastFactor=+$('breakfast').value;save();render()};$('today').onclick=()=>{today();render()};$('prev').onclick=()=>{day=view==='week'?Math.max(0,weekStart()-7):Math.max(0,day-1);render()};$('next').onclick=()=>{day=Math.min(m().days.length-1,view==='week'?weekStart()+7:day+1);render()};document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});$('export').onclick=()=>download('menu.json',JSON.stringify(m(),null,2),'application/json');$('backup').onclick=()=>download('meal-planner-backup.json',JSON.stringify({type:'meal-planner-backup',version:1,library},null,2),'application/json');$('remove').onclick=()=>{if(library.length===1){$('status').textContent='Нельзя удалить единственное меню';return}if(confirm('Удалить выбранное меню?')){library.splice(selected,1);selected=0;today();save();refresh()}};function valid(x){const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1000000,arr=v=>Array.isArray(v)&&v.length===4&&v.every(num);if(!x||typeof x!=='object'||x.version!==1||typeof x.name!=='string'||!x.name.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(x.start)||new Date(x.start+'T12:00:00').getDay()!==1||!arr(x.target)||!num(x.maleFactor)||x.maleFactor<.5||x.maleFactor>4||![0,1,1.5].includes(x.breakfastFactor)||!x.recipes||typeof x.recipes!=='object'||Array.isArray(x.recipes)||!Array.isArray(x.days)||x.days.length<28||x.days.length>31)return false;return Object.values(x.recipes).every(r=>r&&typeof r.name==='string'&&Array.isArray(r.ingredients)&&r.ingredients.length&&r.ingredients.every(i=>i&&typeof i.name==='string'&&['г','мл'].includes(i.unit)&&num(i.amount)&&arr(i.nutrition)))&&x.days.every((d,i)=>Array.isArray(d)&&d.length===(i%7>=5?3:2)&&d.every((k,j)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(x.recipes,k)&&k.startsWith('Z')===(d.length===3&&j===0)))}$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;if(f.size>5000000)throw Error('Файл слишком большой');let x=JSON.parse((await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Не удалось прочитать файл"));reader.readAsText(f)})).replace(/^﻿/,''));let incoming=x&&x.type==='meal-planner-backup'&&x.version===1?x.library:[x];if(!Array.isArray(incoming)||!incoming.length||incoming.length>100||!incoming.every(valid))throw Error('Неверный формат меню. Используйте образец menu.json или резервную копию.');let added=0;for(let item of incoming){let exists=library.findIndex(a=>JSON.stringify(a)===JSON.stringify(item));if(exists<0){library.push(item);exists=library.length-1;added++}selected=exists;}today();save();refresh();$('status').textContent=(added?'Добавлено меню: '+added:'Меню уже есть в библиотеке')+'. '+$('status').textContent}catch(e){$('status').textContent='Ошибка импорта: '+e.message}finally{$('file').value=''}};today();refresh();
+function connection(){ $('connection').textContent=navigator.onLine?'Онлайн · версия 2.0':'Офлайн · версия 2.0' }connection();window.addEventListener('online',connection);window.addEventListener('offline',connection);
+let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true}};
+if('serviceWorker'in navigator&&['https:','http:'].includes(location.protocol)){navigator.serviceWorker.register('./sw.js').then(reg=>{function offer(){if(reg.waiting&&navigator.serviceWorker.controller){$('update').hidden=false;$('update').onclick=()=>{reg.waiting.postMessage('SKIP_WAITING')}}}offer();reg.addEventListener('updatefound',()=>{let worker=reg.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed')offer()})});let hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)location.reload();hadController=true});}).catch(()=>{$('connection').textContent+=' · офлайн-кэш недоступен'})}
+
+</script></body></html>
